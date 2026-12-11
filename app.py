@@ -19,7 +19,12 @@ import cv2
 import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "absensi_siswa.db"
+# Lokasi database. Di hosting, arahkan ke disk permanen lewat variabel DB_PATH.
+DB_PATH = Path(os.environ.get("DB_PATH") or BASE_DIR / "absensi_siswa.db")
+try:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
 BATAS_FOTO = 2_000_000
 # Ambang jarak LBPH: makin kecil jarak, makin mirip. Di atas ambang = ditolak.
 BATAS_JARAK = 75
@@ -64,6 +69,13 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
 )
+
+# Di hosting (di belakang proxy HTTPS): alamat IP asli dan cookie aman.
+if os.environ.get("DI_BELAKANG_PROXY") == "1":
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 # Batas percobaan salah (login / kode guru) sebelum dikunci sementara.
 PERCOBAAN_MAKSIMUM = 5

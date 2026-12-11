@@ -93,3 +93,18 @@ dibagikan) atau variabel `SECRET_KEY`. Kode guru awal bisa diatur dengan variabe
 
 Database versi lama tetap bisa dipakai: akun `guru` lama dipertahankan, sedangkan akun
 `siswa` bersama dihapus (siswa membuat akun masing-masing).
+
+## Hosting (GitHub + layanan hosting)
+
+GitHub hanya menyimpan kode; aplikasi dijalankan di layanan hosting Python (mis. Render).
+
+- Jangan upload database/foto siswa: `.gitignore` sudah mengecualikan `*.db` dan `.secret_key`.
+  Gunakan repository **Private**.
+- Perintah start di hosting: `gunicorn app:app --workers 1 --threads 4 --timeout 120`
+  (tetap 1 worker; penghitung percobaan login disimpan di memori).
+- Variabel lingkungan di hosting:
+  - `SECRET_KEY` : teks acak panjang (agar sesi login tidak hilang saat restart).
+  - `DI_BELAKANG_PROXY=1` : aktifkan saat di belakang HTTPS proxy (cookie Secure, IP asli).
+  - `DB_PATH` : lokasi database di **disk permanen**, mis. `/var/data/absensi.db`.
+- Setelah online, **segera buat akun guru pertama** (tanpa kode) sebelum orang lain membukanya.
+- Kamera browser hanya bekerja di HTTPS atau localhost; hosting biasanya sudah HTTPS.
